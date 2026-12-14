@@ -1,0 +1,358 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+    - uuid: 0835b2a34e4a43d6887f5887b0135acc
+      name: 'Templates/Servers Hardware'
+  templates:
+    - uuid: 59b1efc04ae34f21abf9290df6960005
+      template: 'ESXI HP Raid'
+      name: 'ESXI HP Raid'
+      groups:
+        - name: 'Templates/Servers Hardware'
+      items:
+        - uuid: 10518ed8d08c48679f74374028e0da6a
+          name: 'Статус дисков [Контроллер slot-1]'
+          key: 'hpssacli.allstatus[1]'
+          delay: 1h
+          value_type: TEXT
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  try {
+                      var data = JSON.parse(value);
+                      
+                      // Проверяем, что data — объект и содержит массив "data"
+                      if (!data || !Array.isArray(data.data) || data.data.length === 0) {
+                          return "OK";
+                      }
+                  
+                      var badStatus = null;
+                  
+                      for (var i = 0; i < data.data.length; i++) {
+                          var item = data.data[i];
+                          // Проверяем наличие поля "status"
+                          if (typeof item.status !== 'string') {
+                              badStatus = "не корректный статус";
+                              break;
+                          }
+                          // Сравниваем со строкой "OK)"
+                          if (item.status !== "OK)") {
+                              badStatus = item.status.slice(0, -1);
+                              break;
+                          }
+                      }
+                  
+                      if (badStatus === null) {
+                          return "OK";
+                      } else {
+                          return badStatus;
+                      }
+                  
+                  } catch (e) {
+                      return "OK";
+                  }
+          triggers:
+            - uuid: a235bab19ddd4d05a6b6a8ed837862f7
+              expression: 'last(/ESXI HP Raid/hpssacli.allstatus[1])<>"OK"'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'last(/ESXI HP Raid/hpssacli.allstatus[1])="OK"'
+              name: 'Статус дисков "Alert" [Raid слот 1]'
+              priority: HIGH
+              manual_close: 'YES'
+        - uuid: ecc05255f79c4fc0a72f32afda607e2a
+          name: 'Статус дисков [Контроллер slot-2]'
+          key: 'hpssacli.allstatus[2]'
+          delay: 1h
+          value_type: TEXT
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  try {
+                      var data = JSON.parse(value);
+                      
+                      // Проверяем, что data — объект и содержит массив "data"
+                      if (!data || !Array.isArray(data.data) || data.data.length === 0) {
+                          return "OK";
+                      }
+                  
+                      var badStatus = null;
+                  
+                      for (var i = 0; i < data.data.length; i++) {
+                          var item = data.data[i];
+                          // Проверяем наличие поля "status"
+                          if (typeof item.status !== 'string') {
+                              badStatus = "не корректный статус";
+                              break;
+                          }
+                          // Сравниваем со строкой "OK)"
+                          if (item.status !== "OK)") {
+                              badStatus = item.status.slice(0, -1);
+                              break;
+                          }
+                      }
+                  
+                      if (badStatus === null) {
+                          return "OK";
+                      } else {
+                          return badStatus;
+                      }
+                  
+                  } catch (e) {
+                      return "OK";
+                  }
+          triggers:
+            - uuid: 2f5a42369cef43b1a1d1bbcbf724c2e1
+              expression: 'last(/ESXI HP Raid/hpssacli.allstatus[2])<>"OK"'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'last(/ESXI HP Raid/hpssacli.allstatus[2])="OK"'
+              name: 'Статус дисков "Alert" [Raid слот 2]'
+              priority: HIGH
+              manual_close: 'YES'
+        - uuid: 3f03b83370d848bca7cf7b7a4d7e04c0
+          name: 'Статус дисков [Контроллер slot-3]'
+          key: 'hpssacli.allstatus[3]'
+          delay: 1h
+          value_type: TEXT
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  try {
+                      var data = JSON.parse(value);
+                      
+                      // Проверяем, что data — объект и содержит массив "data"
+                      if (!data || !Array.isArray(data.data) || data.data.length === 0) {
+                          return "OK";
+                      }
+                  
+                      var badStatus = null;
+                  
+                      for (var i = 0; i < data.data.length; i++) {
+                          var item = data.data[i];
+                          // Проверяем наличие поля "status"
+                          if (typeof item.status !== 'string') {
+                              badStatus = "не корректный статус";
+                              break;
+                          }
+                          // Сравниваем со строкой "OK)"
+                          if (item.status !== "OK)") {
+                              badStatus = item.status.slice(0, -1);
+                              break;
+                          }
+                      }
+                  
+                      if (badStatus === null) {
+                          return "OK";
+                      } else {
+                          return badStatus;
+                      }
+                  
+                  } catch (e) {
+                      return "OK";
+                  }
+          triggers:
+            - uuid: fa01f07774514a5caf8d8fec7d9434bf
+              expression: 'last(/ESXI HP Raid/hpssacli.allstatus[3])<>"OK"'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'last(/ESXI HP Raid/hpssacli.allstatus[3])="OK"'
+              name: 'Статус дисков "Alert" [Raid слот 3]'
+              priority: HIGH
+              manual_close: 'YES'
+        - uuid: 2492906d640a45a1b8e28bfe56e8fdb2
+          name: 'Статус дисков [Контроллер slot-4]'
+          key: 'hpssacli.allstatus[4]'
+          delay: 1h
+          value_type: TEXT
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  try {
+                      var data = JSON.parse(value);
+                      
+                      // Проверяем, что data — объект и содержит массив "data"
+                      if (!data || !Array.isArray(data.data) || data.data.length === 0) {
+                          return "OK";
+                      }
+                  
+                      var badStatus = null;
+                  
+                      for (var i = 0; i < data.data.length; i++) {
+                          var item = data.data[i];
+                          // Проверяем наличие поля "status"
+                          if (typeof item.status !== 'string') {
+                              badStatus = "не корректный статус";
+                              break;
+                          }
+                          // Сравниваем со строкой "OK)"
+                          if (item.status !== "OK)") {
+                              badStatus = item.status.slice(0, -1);
+                              break;
+                          }
+                      }
+                  
+                      if (badStatus === null) {
+                          return "OK";
+                      } else {
+                          return badStatus;
+                      }
+                  
+                  } catch (e) {
+                      return "OK";
+                  }
+          triggers:
+            - uuid: dfc5cd81e1c24cfcbd94a38f24c71f38
+              expression: 'last(/ESXI HP Raid/hpssacli.allstatus[4])<>"OK"'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'last(/ESXI HP Raid/hpssacli.allstatus[4])="OK"'
+              name: 'Статус дисков "Alert" [Raid слот 4]'
+              priority: HIGH
+              manual_close: 'YES'
+        - uuid: 3214db780ff9479da0e8c7cf9cd8bd91
+          name: Контроллер
+          key: hpssacli.controller
+          delay: 1d
+          history: 120d
+          value_type: TEXT
+      discovery_rules:
+        - uuid: c54515389894414798741e3b5c0d737c
+          name: 'HP Smart Array Physical Drives Discovery slot1'
+          key: hpssacli.discovery1
+          delay: 1h
+          item_prototypes:
+            - uuid: 84677b82c4d54879bcafee86db823e5c
+              name: 'Serial number of physical drive {#PHYSICALDRIVE1}'
+              key: 'hpssacli.serial[1,{#PHYSICALDRIVE1}]'
+              delay: 1d
+              history: 120d
+              value_type: TEXT
+            - uuid: fd0aaa66e7d147799c23b4a7e525393f
+              name: 'Status of physical drive {#PHYSICALDRIVE1}'
+              key: 'hpssacli.status[1,{#PHYSICALDRIVE1}]'
+              delay: 1h
+              value_type: TEXT
+              preprocessing:
+                - type: REGEX
+                  parameters:
+                    - '^(.*).$'
+                    - \1
+              trigger_prototypes:
+                - uuid: 9cc87e520ed443c1a11da599eb44904a
+                  expression: 'last(/ESXI HP Raid/hpssacli.status[1,{#PHYSICALDRIVE1}])="Failed"'
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/ESXI HP Raid/hpssacli.status[1,{#PHYSICALDRIVE1}])="OK"'
+                  name: 'Статус диска {#PHYSICALDRIVE1} Failed'
+                  priority: HIGH
+            - uuid: d3d6678108624f298300d59dd68a81df
+              name: 'Temperature of physical drive {#PHYSICALDRIVE1}'
+              key: 'hpssacli.temp[1,{#PHYSICALDRIVE1}]'
+              delay: 1h
+              value_type: FLOAT
+              trends: '0'
+        - uuid: f9f924db81ca4146a830bf94a6cc9e2d
+          name: 'HP Smart Array Physical Drives Discovery slot2'
+          key: hpssacli.discovery2
+          delay: 1h
+          item_prototypes:
+            - uuid: bf09507ed53849ce90b91b8b3fada50f
+              name: 'Serial number of physical drive {#PHYSICALDRIVE2}'
+              key: 'hpssacli.serial[2,{#PHYSICALDRIVE2}]'
+              delay: 1d
+              history: 120d
+              value_type: TEXT
+            - uuid: cff9a3b2536146ff87158d4e7a73d8e8
+              name: 'Status of physical drive {#PHYSICALDRIVE2}'
+              key: 'hpssacli.status[2,{#PHYSICALDRIVE2}]'
+              delay: 1h
+              value_type: TEXT
+              preprocessing:
+                - type: REGEX
+                  parameters:
+                    - '^(.*).$'
+                    - \1
+              trigger_prototypes:
+                - uuid: 674a9a17cde147f195929afb38a84d90
+                  expression: 'last(/ESXI HP Raid/hpssacli.status[2,{#PHYSICALDRIVE2}])="Failed"'
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/ESXI HP Raid/hpssacli.status[2,{#PHYSICALDRIVE2}])="OK"'
+                  name: 'Статус диска {#PHYSICALDRIVE2} Failed'
+                  priority: HIGH
+            - uuid: 616cff8e44644891b6623068754ba520
+              name: 'Temperature of physical drive {#PHYSICALDRIVE2}'
+              key: 'hpssacli.temp[2,{#PHYSICALDRIVE2}]'
+              delay: 1h
+              value_type: FLOAT
+              trends: '0'
+        - uuid: 47ef056d80354f80888bd5a26b15c263
+          name: 'HP Smart Array Physical Drives Discovery slot3'
+          key: hpssacli.discovery3
+          delay: 1h
+          item_prototypes:
+            - uuid: 0c44e186d4d04bb7b5069dd95eb1bdfd
+              name: 'Serial number of physical drive {#PHYSICALDRIVE3}'
+              key: 'hpssacli.serial[3,{#PHYSICALDRIVE3}]'
+              delay: 1d
+              history: 120d
+              value_type: TEXT
+            - uuid: bcc37ed80e704f0db7f570e298ff6bd3
+              name: 'Status of physical drive {#PHYSICALDRIVE3}'
+              key: 'hpssacli.status[3,{#PHYSICALDRIVE3}]'
+              delay: 1h
+              value_type: TEXT
+              preprocessing:
+                - type: REGEX
+                  parameters:
+                    - '^(.*).$'
+                    - \1
+              trigger_prototypes:
+                - uuid: 92fc9b2ebd93470fbdbf3e520fad0f98
+                  expression: 'last(/ESXI HP Raid/hpssacli.status[3,{#PHYSICALDRIVE3}])="Failed"'
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/ESXI HP Raid/hpssacli.status[3,{#PHYSICALDRIVE3}])="OK"'
+                  name: 'Статус диска {#PHYSICALDRIVE3} Failed'
+                  priority: HIGH
+            - uuid: edd782f9a4a74b49a94e146005b2c6ee
+              name: 'Temperature of physical drive {#PHYSICALDRIVE3}'
+              key: 'hpssacli.temp[3,{#PHYSICALDRIVE3}]'
+              delay: 1h
+              value_type: FLOAT
+              trends: '0'
+        - uuid: 2d1b6eef430d42188ad223dc8793099d
+          name: 'HP Smart Array Physical Drives Discovery slot4'
+          key: hpssacli.discovery4
+          delay: 1h
+          item_prototypes:
+            - uuid: 0da0a9823fbf453685f90d4b6f5df8a1
+              name: 'Serial number of physical drive {#PHYSICALDRIVE4}'
+              key: 'hpssacli.serial[4,{#PHYSICALDRIVE4}]'
+              delay: 1d
+              history: 120d
+              value_type: TEXT
+            - uuid: d5a44b56824444c796bfcc03e4725497
+              name: 'Status of physical drive {#PHYSICALDRIVE4}'
+              key: 'hpssacli.status[4,{#PHYSICALDRIVE4}]'
+              delay: 1h
+              value_type: TEXT
+              preprocessing:
+                - type: REGEX
+                  parameters:
+                    - '^(.*).$'
+                    - \1
+              trigger_prototypes:
+                - uuid: 50e9365192a24852a7a1daacfe226353
+                  expression: 'last(/ESXI HP Raid/hpssacli.status[4,{#PHYSICALDRIVE4}])="Failed"'
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/ESXI HP Raid/hpssacli.status[4,{#PHYSICALDRIVE4}])="OK"'
+                  name: 'Статус диска {#PHYSICALDRIVE4} Failed'
+                  priority: HIGH
+            - uuid: 89d43b2007e747499e036133d931a546
+              name: 'Temperature of physical drive {#PHYSICALDRIVE4}'
+              key: 'hpssacli.temp[4,{#PHYSICALDRIVE4}]'
+              delay: 1h
+              value_type: FLOAT
+              trends: '0'
+      tags:
+        - tag: esxi
+          value: hp

@@ -1,0 +1,183 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+    - uuid: 931b4c2282d2476d89d9808d0715c2c4
+      name: Templates/Backup
+  templates:
+    - uuid: fc335546b2694b72aa8031aa6af790ae
+      template: 'Rsync backup by trapper FS-Synology'
+      name: 'Rsync backup by trapper FS-Synology'
+      description: 'Мониторинг rsync-бэкапа по данным скрипта на клиенте (Zabbix trapper). Метрики: rsync.status, rsync.duration, rsync.bytes_sent, rsync.files_transferred.'
+      groups:
+        - name: Templates/Backup
+      items:
+        - uuid: 78ca03f36ef04d29902e8d1198560067
+          name: 'ISPManager backup: size on disk (bytes)'
+          type: TRAP
+          key: ispmgr.backup.bytes
+          trends: 180d
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+          units: B
+          triggers:
+            - uuid: c83e5738f84b4c4983c5518f43bf6fc8
+              expression: 'last(/Rsync backup by trapper FS-Synology/ispmgr.backup.bytes)>0 and last(/Rsync backup by trapper FS-Synology/ispmgr.backup.bytes)<0.2*avg(/Rsync backup by trapper FS-Synology/ispmgr.backup.bytes,#5)'
+              name: 'ISPManager: объём бэкапа упал более чем на 80%'
+              priority: AVERAGE
+              description: 'Резкое падение объёма снапшота — проверьте manifest.json и backup.log.'
+        - uuid: 1cc1a08226284d8bbd4d13d2650bc759
+          name: 'ISPManager backup: databases count'
+          type: TRAP
+          key: ispmgr.backup.db_count
+          trends: 180d
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+        - uuid: 34b8c88c26dd45d8b7ab15f415fd2e43
+          name: 'ISPManager backup: duration'
+          type: TRAP
+          key: ispmgr.backup.duration
+          trends: 180d
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+          units: s
+        - uuid: c220254dd2cb4030a58b36200461887c
+          name: 'ISPManager backup: errors'
+          type: TRAP
+          key: ispmgr.backup.errors
+          trends: 180d
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+          triggers:
+            - uuid: 43afe0cb21cd40da9d1c4fe86d4c6fc2
+              expression: 'last(/Rsync backup by trapper FS-Synology/ispmgr.backup.errors)>0'
+              name: 'ISPManager: бэкап завершился с ошибками (errors>0)'
+              priority: AVERAGE
+              description: 'Часть сайтов/БД могла не скопироваться. См. manifest.json и backup.log.'
+        - uuid: 5a080831c3fb48a48ce6bf7b123f808a
+          name: 'ISPManager backup: file count'
+          type: TRAP
+          key: ispmgr.backup.files
+          trends: 180d
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+        - uuid: e8426a21ef934a10be6d0acce10afb21
+          name: 'ISPManager backup: last backup date'
+          type: TRAP
+          key: ispmgr.backup.last_date
+          value_type: CHAR
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+        - uuid: 22e201ced4dd4f2e9cd74cd08b9a5721
+          name: 'ISPManager backup: sites count'
+          type: TRAP
+          key: ispmgr.backup.site_count
+          trends: 180d
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+        - uuid: 17b4fff56d3a4f6ebf7f1443d958b776
+          name: 'ISPManager backup: status (1=ok, 0=fail)'
+          type: TRAP
+          key: ispmgr.backup.status
+          trends: 180d
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+          triggers:
+            - uuid: 75eb2a74a4d5466682e0c0cb15bf2966
+              expression: 'last(/Rsync backup by trapper FS-Synology/ispmgr.backup.status)=0'
+              name: 'ISPManager: бэкап ISPManager завершился с ошибкой (status=0)'
+              priority: HIGH
+              description: 'Проверить лог: /volume2/Web_backup/ISPManager/<дата>/backup.log на FS-Synology'
+            - uuid: 669a8c35ecd94b3c84a1196eeae9fc08
+              expression: 'nodata(/Rsync backup by trapper FS-Synology/ispmgr.backup.status,{$ISPMGR.NODATA})=1'
+              name: 'ISPManager: нет данных бэкапа более {$ISPMGR.NODATA}'
+              priority: AVERAGE
+              description: 'Расписание: вт и пт 06:00. Максимальный интервал — 3 дня (вт→пт).'
+        - uuid: 1d79e982e0e642fc9855b07da9cde4a9
+          name: 'ISPManager backup: finish timestamp'
+          type: TRAP
+          key: ispmgr.backup.timestamp
+          trends: '0'
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+          units: unixtime
+        - uuid: 97b978338636444bbce3641f6a607554
+          name: 'ISPManager backup: warnings'
+          type: TRAP
+          key: ispmgr.backup.warnings
+          trends: 180d
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+        - uuid: d24c2daac898404a93804e8f5e7f707b
+          name: 'Rsync backup: bytes sent'
+          type: TRAP
+          key: rsync.bytes_sent
+          trends: 180d
+          status: DISABLED
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+          units: B
+          description: 'Отправлено rsync за последний запуск ("sent X bytes" из вывода --stats).'
+        - uuid: 5a9bb2cf51dd4c70b8b0ab2c52becf4b
+          name: 'Rsync backup: duration'
+          type: TRAP
+          key: rsync.duration
+          trends: 180d
+          status: DISABLED
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+          units: s
+          description: 'Длительность работы rsync в секундах (от старта до завершения).'
+        - uuid: 6a4594de7c53444ea8e46684b47b27e7
+          name: 'Rsync backup: errors'
+          type: TRAP
+          key: rsync.errors
+          trends: 180d
+          status: DISABLED
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+          description: 'Число строк ошибок в выводе rsync (''rsync error:'' / ''rsync: ...''). 0 = чисто. Полный вывод — в лог-файле скрипта на FS-Synology.'
+        - uuid: cf1b80827868466bbc99d11f5d118ccc
+          name: 'Rsync backup: files transferred'
+          type: TRAP
+          key: rsync.files_transferred
+          trends: 180d
+          status: DISABLED
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+          description: 'Число переданных файлов ("Number of regular files transferred" из --stats).'
+        - uuid: b2dc9350789440aa9703689c8f48c2bc
+          name: 'Rsync backup: status'
+          type: TRAP
+          key: rsync.status
+          trends: 180d
+          status: DISABLED
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+          description: '1 = rsync завершился с кодом возврата 0; 0 = ошибка. Присылает скрипт бэкапа с FS-Synology через trapper.'
+          valuemap:
+            name: 'Rsync backup status'
+          triggers:
+            - uuid: 274cfc8d411a464195fd27618d45e013
+              expression: 'last(/Rsync backup by trapper FS-Synology/rsync.status)=0'
+              name: 'Rsync-бэкап завершился с ошибкой (status=0)'
+              status: DISABLED
+              priority: HIGH
+              description: 'Скрипт прислал rsync.status=0 — rsync вернул ненулевой код возврата. Текст ошибки выводит сам скрипт в stderr на FS-Synology.'
+            - uuid: acd763bb0e2947faa938aa90156b0c6f
+              expression: 'nodata(/Rsync backup by trapper FS-Synology/rsync.status,{$RSYNC.NODATA})=1'
+              name: 'Нет данных rsync-бэкапа более {$RSYNC.NODATA}'
+              status: DISABLED
+              priority: WARNING
+              description: 'Метрики перестали поступать: задача не запустилась либо скрипт упал до отправки. При нерегулярном расписании переопределить {$RSYNC.NODATA} на хосте или отключить триггер.'
+        - uuid: a69c58a30abc48d0877abd9e867ee569
+          name: 'Rsync backup: warnings'
+          type: TRAP
+          key: rsync.warnings
+          trends: 180d
+          status: DISABLED
+          allowed_hosts: '{$TRAPPER.ALLOWED_HOSTS}'
+          description: 'Число предупреждений rsync (''rsync warning:'', ''file has vanished:'', ''file has changed:''). Не влияет на rsync.status.'
+      tags:
+        - tag: backup
+          value: rsync
+        - tag: rsync
+          value: backup
+      macros:
+        - macro: '{$ISPMGR.NODATA}'
+          value: 3.5d
+        - macro: '{$RSYNC.NODATA}'
+          value: 26h
+          description: 'Допустимый перерыв между запусками rsync-бэкапа (nodata-триггер)'
+      valuemaps:
+        - uuid: 262488ab32444c689fd3b3a081097c7a
+          name: 'Rsync backup status'
+          mappings:
+            - value: '0'
+              newvalue: Ошибка
+            - value: '1'
+              newvalue: OK

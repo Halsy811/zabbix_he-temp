@@ -1,0 +1,264 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+    - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+      name: Templates/Applications
+  templates:
+    - uuid: de8b92182108428ab497df0158551458
+      template: 'Carbonio security by Zabbix agent 2'
+      name: 'Carbonio security by Zabbix agent 2'
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: d807ff0aa2f149b996cbc460510f9211
+          name: 'Security: DDoS-Deflate: забаненные IP — гео'
+          key: ddos.bannedgeo
+          history: 7d
+          value_type: TEXT
+          description: 'Геолокация забаненных IP DDoS-Deflate (/var/lib/ddos/bans*.list, офлайн-база DBIP): IP — Страна (CC) по строке на IP'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+        - uuid: 619ba4570e064b8cb1b4c94cf6add6b9
+          name: 'Security: DDoS-Deflate активен'
+          type: DEPENDENT
+          key: sec.ddos.active
+          history: 7d
+          trends: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ddos.service
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: security.stats
+          triggers:
+            - uuid: 2101cbda3bdb4cc8ae4e53db1a4188b2
+              expression: 'last(/Carbonio security by Zabbix agent 2/sec.ddos.active)=0'
+              name: 'Security: ddos.service не active'
+              priority: AVERAGE
+              manual_close: 'YES'
+        - uuid: 1a7c486d48f143f2a18189b7df5dfaf4
+          name: 'Security: DDoS-Deflate активные баны'
+          type: DEPENDENT
+          key: sec.ddos.banned
+          history: 7d
+          trends: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ddos.banned_now
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: security.stats
+          triggers:
+            - uuid: 4225988a1dd04aad8d4b89568c2afb7b
+              expression: 'last(/Carbonio security by Zabbix agent 2/sec.ddos.banned)>0'
+              name: 'Security: DDoS-Deflate активные баны: {ITEM.LASTVALUE1}'
+              priority: INFO
+              manual_close: 'YES'
+        - uuid: c64c848f1b184a72849e0f17e71d9431
+          name: 'Security: DDoS-Deflate баны в INPUT (iptables)'
+          type: DEPENDENT
+          key: sec.ddos.iptdrop
+          history: 7d
+          trends: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ddos.iptables_input_drop
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: security.stats
+        - uuid: 539f9f3e216447ba8ede5a7133af46d7
+          name: 'Security: fail2ban жив'
+          type: DEPENDENT
+          key: sec.fail2ban.alive
+          history: 7d
+          trends: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.fail2ban.ping
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: security.stats
+          triggers:
+            - uuid: 185d444eb73047c193e4bd3bdf56da4e
+              expression: 'last(/Carbonio security by Zabbix agent 2/sec.fail2ban.alive)=0'
+              name: 'Security: fail2ban НЕДОСТУПЕН (мониторинг банов слеп)'
+              priority: HIGH
+              manual_close: 'YES'
+        - uuid: 0dcf7b6a3ecc4bd5be105812f22d5a05
+          name: 'Security: Established соединений'
+          type: DEPENDENT
+          key: sec.net.established
+          history: 7d
+          trends: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.net.established
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: security.stats
+          triggers:
+            - uuid: 7c5864a8c1614790b06582f2ea4395aa
+              expression: 'last(/Carbonio security by Zabbix agent 2/sec.net.established)>1500'
+              name: 'Security: высокое число established: {ITEM.LASTVALUE1}'
+              priority: WARNING
+              manual_close: 'YES'
+        - uuid: 3cec0be47bda4cb6946dbe3c3d08d0f2
+          name: 'Security: SYN-RECV соединений'
+          type: DEPENDENT
+          key: sec.net.synrecv
+          history: 7d
+          trends: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.net.synrecv
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: security.stats
+          triggers:
+            - uuid: cb2da4526a5c457eab4b6cad55a7b046
+              expression: 'last(/Carbonio security by Zabbix agent 2/sec.net.synrecv)>50'
+              name: 'Security: признаки SYN-flood (syn-recv): {ITEM.LASTVALUE1}'
+              priority: WARNING
+              manual_close: 'YES'
+        - uuid: b08b4bab51ab4fc49c7ea1fb4c9e0906
+          name: 'Security: соединений у топ внешнего IP'
+          type: DEPENDENT
+          key: sec.net.top_conn
+          history: 7d
+          trends: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.net.top.conn
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: security.stats
+        - uuid: 5ecec9973f8540079b2f39b6b58800dd
+          name: 'Security: топ внешнего IP по соединениям'
+          type: DEPENDENT
+          key: sec.net.top_ip
+          history: 7d
+          value_type: CHAR
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.net.top.ip
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: security.stats
+        - uuid: b25314182ae34633916d3194028244fd
+          name: 'Security: ufw активен'
+          type: DEPENDENT
+          key: sec.ufw.active
+          history: 7d
+          trends: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ufw.active
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: security.stats
+          triggers:
+            - uuid: e8eed6e61c6a4479ade7ff568ea91715
+              expression: 'last(/Carbonio security by Zabbix agent 2/sec.ufw.active)=0'
+              name: 'Security: ufw ВЫКЛЮЧЕН!'
+              priority: HIGH
+              manual_close: 'YES'
+        - uuid: b8fcbe3e12b944c3b5ab64281fb245db
+          name: 'Security: ufw правил allow'
+          type: DEPENDENT
+          key: sec.ufw.allow
+          history: 7d
+          trends: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ufw.allow
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: security.stats
+        - uuid: dfd83f420da741f587104e92b1460ae8
+          name: 'Security: ufw правил deny/reject/limit'
+          type: DEPENDENT
+          key: sec.ufw.deny
+          history: 7d
+          trends: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ufw.deny
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: security.stats
+        - uuid: 3f7af9ab32d0435f9045a726d8f90e65
+          name: 'Security: статистика (JSON, мастер)'
+          key: security.stats
+          history: 1d
+          value_type: TEXT
+      discovery_rules:
+        - uuid: c91b0653bf86455e8aea2c2a520bf535
+          name: 'Security: fail2ban jails discovery'
+          key: security.discovery
+          delay: 5m
+          item_prototypes:
+            - uuid: e05acef9229d48b79f8aa350964798a9
+              name: 'Security: fail2ban {#JAIL}: забаненные IP — гео'
+              key: 'fail2ban.bannedgeo[{#JAIL}]'
+              history: 7d
+              value_type: TEXT
+              description: 'Геолокация забаненных IP (офлайн-база DBIP country-lite): IP — Страна (CC) по строке на IP'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+            - uuid: a479abcda54548619f0a462ff9a4f211
+              name: 'Security: fail2ban {#JAIL}: забаненные IP'
+              key: 'fail2ban.bannedlist[{#JAIL}]'
+              history: 7d
+              value_type: TEXT
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+            - uuid: 98ef30b70208440c94a802df6d8d4efd
+              name: 'Security: fail2ban {#JAIL}: сейчас забанено'
+              type: DEPENDENT
+              key: 'sec.f2b.cur[{#JAIL}]'
+              history: 7d
+              trends: 30d
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.fail2ban.jails[''{#JAIL}''].cur'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: security.stats
+              trigger_prototypes:
+                - uuid: b417e8e4cc32474fbb765ba0b0b41475
+                  expression: 'last(/Carbonio security by Zabbix agent 2/sec.f2b.cur[{#JAIL}])>10'
+                  name: 'Security: fail2ban {#JAIL}: массовые баны (>10 сейчас)'
+                  priority: WARNING
+                  manual_close: 'YES'
+            - uuid: 91fac488329b4b66a28cc39df3c1006f
+              name: 'Security: fail2ban {#JAIL}: всего забанено'
+              type: DEPENDENT
+              key: 'sec.f2b.total[{#JAIL}]'
+              history: 7d
+              trends: 30d
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.fail2ban.jails[''{#JAIL}''].total'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: security.stats
+          timeout: 30s

@@ -1,0 +1,92 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+    - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+      name: Templates/Applications
+  templates:
+    - uuid: c906f6bec4d94818b74e5d803728650a
+      template: 'Carbonio mailbox by Zabbix agent 2'
+      name: 'Carbonio mailbox by Zabbix agent 2'
+      description: 'Шаблон почтового ящика Carbonio: данные берутся с mailc через UserParameter carbonio.mbx.json[<логин>] (снимок квот раз в 10 минут). Линкуется к прототипам узлов, которые создаёт LLD-правило «Carbonio: ящики (LLD)» на узле carbonio.'
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: e550f23f3cfa4e2aa6765d395f37490a
+          name: 'Mailbox: данные ящика (JSON)'
+          key: 'carbonio.mbx.json[{$MBX_LOGIN}]'
+          delay: 10m
+          history: 7d
+          value_type: TEXT
+          description: 'Срез одного ящика из снимка квот Carbonio (mailc: mailbox_quota_dump.py).'
+          timeout: 10s
+        - uuid: 4e84a0a93d184417badf5fc42a90d31d
+          name: 'Mailbox: E-mail'
+          type: DEPENDENT
+          key: mbx.email
+          history: 7d
+          value_type: CHAR
+          description: 'Carbonio ящик — из carbonio.mbx.json[{$MBX_LOGIN}]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.email
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: 'carbonio.mbx.json[{$MBX_LOGIN}]'
+        - uuid: b708bd55968f4373bd6e38a45d873d3a
+          name: 'Mailbox: Лимит'
+          type: DEPENDENT
+          key: mbx.limit
+          history: 7d
+          value_type: CHAR
+          description: 'Carbonio ящик — из carbonio.mbx.json[{$MBX_LOGIN}]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.quota_text
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: 'carbonio.mbx.json[{$MBX_LOGIN}]'
+        - uuid: b276599a5d4f458dbba4e8c5359b43c6
+          name: 'Mailbox: ФИО'
+          type: DEPENDENT
+          key: mbx.name
+          history: 7d
+          value_type: TEXT
+          description: 'Carbonio ящик — из carbonio.mbx.json[{$MBX_LOGIN}]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.name
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: 'carbonio.mbx.json[{$MBX_LOGIN}]'
+        - uuid: 6b258cf27ed747c5b899db1c9932a67a
+          name: 'Mailbox: Заполнено, %'
+          type: DEPENDENT
+          key: mbx.pct
+          history: 7d
+          value_type: FLOAT
+          units: '%'
+          description: 'Carbonio ящик — из carbonio.mbx.json[{$MBX_LOGIN}]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.pct
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: 'carbonio.mbx.json[{$MBX_LOGIN}]'
+        - uuid: c6b95a43654f4120ba9f8ce6d88e4c14
+          name: 'Mailbox: Занято'
+          type: DEPENDENT
+          key: mbx.used
+          history: 7d
+          units: B
+          description: 'Carbonio ящик — из carbonio.mbx.json[{$MBX_LOGIN}]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.used
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: 'carbonio.mbx.json[{$MBX_LOGIN}]'

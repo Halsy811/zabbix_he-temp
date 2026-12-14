@@ -1,0 +1,320 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+    - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+      name: Templates/Applications
+  templates:
+    - uuid: a642c82d47e94c4086f316ddb8d9f9d7
+      template: 'Carbonio CE by Zabbix agent 2'
+      name: 'Carbonio CE by Zabbix agent 2'
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: 15b99b53891641908e4e567c617a296d
+          name: 'Carbonio: Активные IMAP-соединения'
+          type: HTTP_AGENT
+          key: http.imap.conn
+          history: 7d
+          value_type: FLOAT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.result[0].value[1]'
+              error_handler: DISCARD_VALUE
+          url: '{$CARBONIO.PROMETHEUS.URL}/api/v1/query?query=sum%28mailboxd_imap_conn%29'
+        - uuid: bdee866c512941babb2daaa0efbe3407
+          name: 'Carbonio: LDAP (slapd) жив'
+          type: HTTP_AGENT
+          key: http.ldap.up
+          history: 7d
+          value_type: FLOAT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.result[0].value[1]'
+              error_handler: DISCARD_VALUE
+          url: '{$CARBONIO.PROMETHEUS.URL}/api/v1/query?query=up%7Bjob%3D%22ldap%22%7D'
+          triggers:
+            - uuid: 2bf56817f3684d79828842f479b9e080
+              expression: 'last(/Carbonio CE by Zabbix agent 2/http.ldap.up)<1 or nodata(/Carbonio CE by Zabbix agent 2/http.ldap.up,15m)=1'
+              name: 'Carbonio: LDAP (slapd) жив — НЕ РАБОТАЕТ'
+              priority: HIGH
+              manual_close: 'YES'
+        - uuid: 0f39c3a71ba14346b3e4fdb49d5e1a26
+          name: 'Carbonio: Доставка писем (LMTP), писем/мин'
+          type: HTTP_AGENT
+          key: http.lmtp.rate
+          history: 7d
+          value_type: FLOAT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.result[0].value[1]'
+              error_handler: DISCARD_VALUE
+          url: '{$CARBONIO.PROMETHEUS.URL}/api/v1/query?query=sum%28rate%28mailboxd_lmtp_dlvd_msgs%5B5m%5D%29%29%2A60'
+        - uuid: 90ac225ca70c4c70b4864d4cc52205cb
+          name: 'Carbonio: Mailbox (mailboxd) жив'
+          type: HTTP_AGENT
+          key: http.mailbox.up
+          history: 7d
+          value_type: FLOAT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.result[0].value[1]'
+              error_handler: DISCARD_VALUE
+          url: '{$CARBONIO.PROMETHEUS.URL}/api/v1/query?query=up%7Bjob%3D%22carbonio-mailbox%22%7D'
+          triggers:
+            - uuid: bd0722f4eb854b899e8c395dffcb3451
+              expression: 'last(/Carbonio CE by Zabbix agent 2/http.mailbox.up)<1 or nodata(/Carbonio CE by Zabbix agent 2/http.mailbox.up,15m)=1'
+              name: 'Carbonio: Mailbox (mailboxd) жив — НЕ РАБОТАЕТ'
+              priority: HIGH
+              manual_close: 'YES'
+        - uuid: 319370a2825949e58f14bbebd9e4c4bc
+          name: 'Carbonio: MySQL (БД mailboxd) жив'
+          type: HTTP_AGENT
+          key: http.mysql.up
+          history: 7d
+          value_type: FLOAT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.result[0].value[1]'
+              error_handler: DISCARD_VALUE
+          url: '{$CARBONIO.PROMETHEUS.URL}/api/v1/query?query=up%7Bjob%3D%22mysql%22%7D'
+          triggers:
+            - uuid: 5f6c718181974d2e9dcb8c4633132537
+              expression: 'last(/Carbonio CE by Zabbix agent 2/http.mysql.up)<1 or nodata(/Carbonio CE by Zabbix agent 2/http.mysql.up,15m)=1'
+              name: 'Carbonio: MySQL (БД mailboxd) жив — НЕ РАБОТАЕТ'
+              priority: HIGH
+              manual_close: 'YES'
+        - uuid: da364f652c8a4739b05051593d028481
+          name: 'Carbonio: Nginx жив'
+          type: HTTP_AGENT
+          key: http.nginx.up
+          history: 7d
+          value_type: FLOAT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.result[0].value[1]'
+              error_handler: DISCARD_VALUE
+          url: '{$CARBONIO.PROMETHEUS.URL}/api/v1/query?query=up%7Bjob%3D%22nginx%22%7D'
+          triggers:
+            - uuid: 0d6adff032724954a39b54ddf193f1f2
+              expression: 'last(/Carbonio CE by Zabbix agent 2/http.nginx.up)<1 or nodata(/Carbonio CE by Zabbix agent 2/http.nginx.up,15m)=1'
+              name: 'Carbonio: Nginx жив — НЕ РАБОТАЕТ'
+              priority: AVERAGE
+              manual_close: 'YES'
+        - uuid: 7f2f42a1c3f644adac90a7ded09b2546
+          name: 'Carbonio: Очередь Postfix (всего писем)'
+          type: HTTP_AGENT
+          key: http.postfix.queue
+          history: 7d
+          trends: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.result[0].value[1]'
+              error_handler: DISCARD_VALUE
+          url: '{$CARBONIO.PROMETHEUS.URL}/api/v1/query?query=postfix_queue_stat_size'
+          triggers:
+            - uuid: 703ff5036e5340158a6def4ad6fa9389
+              expression: 'last(/Carbonio CE by Zabbix agent 2/http.postfix.queue)>100'
+              name: 'Carbonio: большая очередь Postfix (>100 писем)'
+              priority: WARNING
+              manual_close: 'YES'
+        - uuid: dd7289b8d65c47fb82bc8fcaad41242d
+          name: 'Carbonio: Message broker (RabbitMQ) жив'
+          type: HTTP_AGENT
+          key: http.rabbitmq.up
+          history: 7d
+          value_type: FLOAT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.result[0].value[1]'
+              error_handler: DISCARD_VALUE
+          url: '{$CARBONIO.PROMETHEUS.URL}/api/v1/query?query=up%7Bjob%3D%22rabbitmq%22%7D'
+          triggers:
+            - uuid: c9d52fd82d284b3892c1d0082a363204
+              expression: 'last(/Carbonio CE by Zabbix agent 2/http.rabbitmq.up)<1 or nodata(/Carbonio CE by Zabbix agent 2/http.rabbitmq.up,15m)=1'
+              name: 'Carbonio: Message broker (RabbitMQ) жив — НЕ РАБОТАЕТ'
+              priority: AVERAGE
+              manual_close: 'YES'
+        - uuid: 74d9ddd461894e4aaee87a7c804d1a6e
+          name: 'Carbonio: Активные SOAP-сессии'
+          type: HTTP_AGENT
+          key: http.soap.sessions
+          history: 7d
+          value_type: FLOAT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.result[0].value[1]'
+              error_handler: DISCARD_VALUE
+          url: '{$CARBONIO.PROMETHEUS.URL}/api/v1/query?query=mailboxd_soap_sessions'
+        - uuid: 9b2b34b5690448d7897398fb61ac2d25
+          name: 'Carbonio: порт 25 (SMTP (Postfix))'
+          type: SIMPLE
+          key: 'net.tcp.service[tcp,{HOST.CONN},25]'
+          history: 7d
+          triggers:
+            - uuid: b3047277ee1745d58c4b2109fffbdeb9
+              expression: 'last(/Carbonio CE by Zabbix agent 2/net.tcp.service[tcp,{HOST.CONN},25])=0'
+              name: 'Carbonio: SMTP (Postfix) недоступен (порт 25)'
+              priority: HIGH
+              manual_close: 'YES'
+        - uuid: 76b631ba13874d19ac4dc6824d0a869a
+          name: 'Carbonio: порт 443 (Webmail HTTPS)'
+          type: SIMPLE
+          key: 'net.tcp.service[tcp,{HOST.CONN},443]'
+          history: 7d
+          triggers:
+            - uuid: 742407b3af8642f19e2a3372f8554942
+              expression: 'last(/Carbonio CE by Zabbix agent 2/net.tcp.service[tcp,{HOST.CONN},443])=0'
+              name: 'Carbonio: Webmail HTTPS недоступен (порт 443)'
+              priority: HIGH
+              manual_close: 'YES'
+        - uuid: 6bd185e631724b85a33fc6f6c88093f6
+          name: 'Carbonio: порт 587 (SMTP Submission)'
+          type: SIMPLE
+          key: 'net.tcp.service[tcp,{HOST.CONN},587]'
+          history: 7d
+          triggers:
+            - uuid: 815f5cfd64a14683a4ff1ba2c2936bfb
+              expression: 'last(/Carbonio CE by Zabbix agent 2/net.tcp.service[tcp,{HOST.CONN},587])=0'
+              name: 'Carbonio: SMTP Submission недоступен (порт 587)'
+              priority: AVERAGE
+              manual_close: 'YES'
+        - uuid: 6058079ab65f4cf0898a63e5cbdcb533
+          name: 'Carbonio: порт 993 (IMAPS)'
+          type: SIMPLE
+          key: 'net.tcp.service[tcp,{HOST.CONN},993]'
+          history: 7d
+          triggers:
+            - uuid: 6d24962036bc4996a783c2bf970e9552
+              expression: 'last(/Carbonio CE by Zabbix agent 2/net.tcp.service[tcp,{HOST.CONN},993])=0'
+              name: 'Carbonio: IMAPS недоступен (порт 993)'
+              priority: HIGH
+              manual_close: 'YES'
+        - uuid: 8bc69405450d4bc097702c71bf951247
+          name: 'Carbonio: порт 995 (POP3S)'
+          type: SIMPLE
+          key: 'net.tcp.service[tcp,{HOST.CONN},995]'
+          history: 7d
+          triggers:
+            - uuid: 0e1cd52ed62c4256820ea5e9fd011f2f
+              expression: 'last(/Carbonio CE by Zabbix agent 2/net.tcp.service[tcp,{HOST.CONN},995])=0'
+              name: 'Carbonio: POP3S недоступен (порт 995)'
+              priority: AVERAGE
+              manual_close: 'YES'
+        - uuid: e94f87caf94146f8b233d5d1b9c569aa
+          name: 'Carbonio: порт 6071 (Admin Console)'
+          type: SIMPLE
+          key: 'net.tcp.service[tcp,{HOST.CONN},6071]'
+          history: 7d
+          triggers:
+            - uuid: c8f839bfe89146aa813b8b4e82ca307b
+              expression: 'last(/Carbonio CE by Zabbix agent 2/net.tcp.service[tcp,{HOST.CONN},6071])=0'
+              name: 'Carbonio: Admin Console недоступен (порт 6071)'
+              priority: AVERAGE
+              manual_close: 'YES'
+        - uuid: eb3d768856444ea2b0342a178ca92ae6
+          name: 'Carbonio: порт 7025 (LMTP (mailboxd))'
+          type: SIMPLE
+          key: 'net.tcp.service[tcp,{HOST.CONN},7025]'
+          history: 7d
+          triggers:
+            - uuid: 3e479849f5fe45d8bc2aaee62e516180
+              expression: 'last(/Carbonio CE by Zabbix agent 2/net.tcp.service[tcp,{HOST.CONN},7025])=0'
+              name: 'Carbonio: LMTP (mailboxd) недоступен (порт 7025)'
+              priority: HIGH
+              manual_close: 'YES'
+        - uuid: 404dfd329cad4fea939d08a74c39cce1
+          name: 'Carbonio: порт 7071 (Admin SOAP)'
+          type: SIMPLE
+          key: 'net.tcp.service[tcp,{HOST.CONN},7071]'
+          history: 7d
+          triggers:
+            - uuid: 5aa2f5268a6e46f59d7ccecd3fb30a43
+              expression: 'last(/Carbonio CE by Zabbix agent 2/net.tcp.service[tcp,{HOST.CONN},7071])=0'
+              name: 'Carbonio: Admin SOAP недоступен (порт 7071)'
+              priority: AVERAGE
+              manual_close: 'YES'
+        - uuid: 3ab7b8f03dce42078f1b993a50a2f9a3
+          name: 'Carbonio: порт 8443 (Admin WebApp)'
+          type: SIMPLE
+          key: 'net.tcp.service[tcp,{HOST.CONN},8443]'
+          history: 7d
+          triggers:
+            - uuid: ed4a58e068b946d1bb6ed00fe5683405
+              expression: 'last(/Carbonio CE by Zabbix agent 2/net.tcp.service[tcp,{HOST.CONN},8443])=0'
+              name: 'Carbonio: Admin WebApp недоступен (порт 8443)'
+              priority: AVERAGE
+              manual_close: 'YES'
+        - uuid: 8db3f558fa884184ba9812be7d8a1fd5
+          name: 'Carbonio: порт 9090 (Prometheus)'
+          type: SIMPLE
+          key: 'net.tcp.service[tcp,{HOST.CONN},9090]'
+          history: 7d
+          triggers:
+            - uuid: cf0ee96d39cb41bc84a53bc25f1e00d8
+              expression: 'last(/Carbonio CE by Zabbix agent 2/net.tcp.service[tcp,{HOST.CONN},9090])=0'
+              name: 'Carbonio: Prometheus недоступен (порт 9090)'
+              priority: AVERAGE
+              manual_close: 'YES'
+      discovery_rules:
+        - uuid: 21dd6a4e01d5407ab15945055cd6e59d
+          name: 'Carbonio services discovery'
+          key: systemd.unit.discovery
+          delay: 5m
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#UNIT.NAME}'
+                value: '^carbonio-.*\.service$'
+              - macro: '{#UNIT.NAME}'
+                value: ^carbonio-(altermime-config|certbot|mailthreat-update|files-watches|policyd)\.service$
+                operator: NOT_MATCHES_REGEX
+          item_prototypes:
+            - uuid: c42e7e437d464f63b1b4024e44c593c3
+              name: 'Unit {#UNIT.NAME}: ActiveState'
+              type: DEPENDENT
+              key: 'systemd.unit.activestate[{#UNIT.NAME}]'
+              history: 7d
+              value_type: CHAR
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.ActiveState.text
+              master_item:
+                key: 'systemd.unit.get[{#UNIT.NAME}]'
+              trigger_prototypes:
+                - uuid: 8925f2beeede4c1da482f83e3e598dbf
+                  expression: 'find(/Carbonio CE by Zabbix agent 2/systemd.unit.activestate[{#UNIT.NAME}],#3,"regexp","^active$")=0'
+                  name: 'Carbonio: юнит {#UNIT.NAME} не active'
+                  priority: AVERAGE
+                  manual_close: 'YES'
+            - uuid: 7dac348f77f643af8b7b8fe83a772ad1
+              name: 'Unit {#UNIT.NAME}: состояние (JSON)'
+              key: 'systemd.unit.get[{#UNIT.NAME}]'
+              history: 1d
+              value_type: TEXT
+            - uuid: ea0ed146993d4a6ab3bc355058e478c5
+              name: 'Unit {#UNIT.NAME}: SubState'
+              type: DEPENDENT
+              key: 'systemd.unit.substate[{#UNIT.NAME}]'
+              history: 7d
+              value_type: CHAR
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.SubState.text
+              master_item:
+                key: 'systemd.unit.get[{#UNIT.NAME}]'
+          timeout: 30s
+      macros:
+        - macro: '{$CARBONIO.PROMETHEUS.URL}'
+          value: 'http://172.20.0.24:9090'
+          description: 'Адрес встроенного Prometheus Carbonio (carbonio-prometheus)'
